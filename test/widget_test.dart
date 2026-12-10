@@ -166,7 +166,9 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      // The ambient glow repeats forever, so pumpAndSettle would never return.
+      // Pump past the longest stagger and count-up instead.
+      await tester.pump(const Duration(seconds: 2));
 
       expect(tester.takeException(), isNull);
       expect(find.text(PortfolioContent.name), findsOneWidget);

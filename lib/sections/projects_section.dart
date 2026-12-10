@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/utils/motion.dart';
 import '../../data/models/project.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
@@ -18,30 +19,32 @@ class ProjectsSection extends StatelessWidget {
       child: SectionContainer(
         title: 'Projects',
         subtitle: 'A short sample of shipped work across Flutter and Android.',
-        child: ScrollReveal(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 1024
-                  ? 3
-                  : constraints.maxWidth >= 600
-                  ? 2
-                  : 1;
-              final width =
-                  (constraints.maxWidth - (AppSpacing.sm * (columns - 1))) /
-                  columns;
-              return Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final project in PortfolioContent.projects)
-                    SizedBox(
-                      width: width,
-                      child: ProjectCard(project: project),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 1024
+                ? 3
+                : constraints.maxWidth >= 600
+                ? 2
+                : 1;
+            final width =
+                (constraints.maxWidth - (AppSpacing.sm * (columns - 1))) /
+                columns;
+            // Each card reveals as it scrolls in, staggered within a row.
+            return Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (var i = 0; i < PortfolioContent.projects.length; i++)
+                  SizedBox(
+                    width: width,
+                    child: ScrollReveal(
+                      delay: Duration(milliseconds: 90 * (i % columns)),
+                      child: ProjectCard(project: PortfolioContent.projects[i]),
                     ),
-                ],
-              );
-            },
-          ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -68,7 +71,7 @@ class _ProjectCardState extends State<ProjectCard> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: motionDuration(context, 180),
         transform: Matrix4.translationValues(0, _hovered ? -4 : 0, 0),
         decoration: BoxDecoration(
           color: context.tokens.canvas,
@@ -85,7 +88,11 @@ class _ProjectCardState extends State<ProjectCard> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _ProjectBanner(name: project.name, label: project.platformLabel),
+            _ProjectBanner(
+              name: project.name,
+              label: project.platformLabel,
+              zoomed: _hovered,
+            ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
@@ -178,10 +185,18 @@ class _ProjectCardState extends State<ProjectCard> {
 }
 
 class _ProjectBanner extends StatelessWidget {
-  const _ProjectBanner({required this.name, required this.label});
+  const _ProjectBanner({
+    required this.name,
+    required this.label,
+    required this.zoomed,
+  });
 
   final String name;
   final String label;
+
+  /// Slightly enlarges the banner while the card is hovered. The banner is
+  /// clipped, so the zoom stays inside the card.
+  final bool zoomed;
 
   @override
   Widget build(BuildContext context) {
@@ -192,34 +207,39 @@ class _ProjectBanner extends StatelessWidget {
       child: SizedBox(
         height: 148,
         width: double.infinity,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.primaryDark, AppColors.accent],
-              // Fixed brand gradient; white text stays legible in both themes.
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+        child: AnimatedScale(
+          scale: zoomed ? 1.06 : 1,
+          duration: motionDuration(context, 400),
+          curve: Curves.easeOutCubic,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppColors.primaryDark, AppColors.accent],
+                // Fixed brand gradient; white text stays legible in both themes.
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Text(
-                  name.substring(0, 1),
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    name.substring(0, 1),
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
                   ),
-                ),
-                Text(
-                  label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: Colors.white),
-                ),
-              ],
+                  Text(
+                    label,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: Colors.white),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

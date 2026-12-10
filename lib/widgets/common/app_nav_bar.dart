@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/theme/theme_controller.dart';
+import '../../core/utils/motion.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/portfolio_content.dart';
 
@@ -198,38 +199,44 @@ class _MenuBar extends StatelessWidget {
             ),
           ],
         ),
-        if (parent.menuOpen)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < parent.items.length; i++)
-                  Semantics(
-                    button: true,
-                    selected: i == parent.activeIndex,
-                    child: TextButton(
-                      onPressed: () =>
-                          parent.onItemSelected(parent.items[i].keyRef),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          parent.items[i].label,
-                          style: textTheme.bodyLarge?.copyWith(
-                            fontWeight: i == parent.activeIndex
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            color: i == parent.activeIndex
-                                ? tokens.primaryText
-                                : tokens.ink,
+        AnimatedSize(
+          duration: motionDuration(context, 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: parent.menuOpen
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < parent.items.length; i++)
+                        Semantics(
+                          button: true,
+                          selected: i == parent.activeIndex,
+                          child: TextButton(
+                            onPressed: () =>
+                                parent.onItemSelected(parent.items[i].keyRef),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                parent.items[i].label,
+                                style: textTheme.bodyLarge?.copyWith(
+                                  fontWeight: i == parent.activeIndex
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: i == parent.activeIndex
+                                      ? tokens.primaryText
+                                      : tokens.ink,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
-              ],
-            ),
-          ),
+                )
+              : const SizedBox.shrink(),
+        ),
       ],
     );
   }
