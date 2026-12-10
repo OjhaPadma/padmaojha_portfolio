@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_spacing.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../data/models/experience.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
@@ -55,13 +55,15 @@ class _TimelineTile extends StatelessWidget {
                 Container(
                   width: 14,
                   height: 14,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
+                  decoration: BoxDecoration(
+                    color: context.tokens.primary,
                     shape: BoxShape.circle,
                   ),
                 ),
                 if (!isLast)
-                  Expanded(child: Container(width: 2, color: AppColors.line)),
+                  Expanded(
+                    child: Container(width: 2, color: context.tokens.line),
+                  ),
               ],
             ),
           ),
@@ -79,7 +81,7 @@ class _TimelineTile extends StatelessWidget {
                   Text(
                     '${experience.company} · ${experience.location}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.primaryDark,
+                      color: context.tokens.primaryText,
                     ),
                   ),
                   Text(

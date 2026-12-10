@@ -1,65 +1,86 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
+import 'app_tokens.dart';
+
+/// Bundled font families (declared in pubspec.yaml under `flutter: fonts:`).
+abstract final class AppFonts {
+  static const display = 'Sora';
+  static const body = 'Inter';
+}
 
 abstract final class AppTheme {
-  static ThemeData light() {
+  static ThemeData light() => _build(Brightness.light, AppTokens.light);
+
+  static ThemeData dark() => _build(Brightness.dark, AppTokens.dark);
+
+  static ThemeData _build(Brightness brightness, AppTokens t) {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      surface: AppColors.surface,
-      brightness: Brightness.light,
+      primary: t.primary,
+      onPrimary: t.onPrimary,
+      surface: t.surface,
+      onSurface: t.ink,
+      brightness: brightness,
     );
 
-    final textTheme = GoogleFonts.interTextTheme().copyWith(
-      displaySmall: GoogleFonts.sora(
-        fontWeight: FontWeight.w700,
-        color: AppColors.ink,
-        letterSpacing: -0.8,
+    // Material's default type scale, re-pointed at the bundled families.
+    final base = Typography.material2021().englishLike.apply(
+      fontFamily: AppFonts.body,
+    );
+
+    TextStyle display(TextStyle? style, {FontWeight? weight, double? spacing}) {
+      return (style ?? const TextStyle()).copyWith(
+        fontFamily: AppFonts.display,
+        fontWeight: weight,
+        letterSpacing: spacing,
+        color: t.ink,
+      );
+    }
+
+    final textTheme = base.copyWith(
+      displaySmall: display(
+        base.displaySmall,
+        weight: FontWeight.w700,
+        spacing: -0.8,
       ),
-      headlineMedium: GoogleFonts.sora(
-        fontWeight: FontWeight.w600,
-        color: AppColors.ink,
-        letterSpacing: -0.4,
+      headlineMedium: display(
+        base.headlineMedium,
+        weight: FontWeight.w600,
+        spacing: -0.4,
       ),
-      headlineSmall: GoogleFonts.sora(
-        fontWeight: FontWeight.w600,
-        color: AppColors.ink,
-      ),
-      titleLarge: GoogleFonts.sora(
-        fontWeight: FontWeight.w600,
-        color: AppColors.ink,
-      ),
-      titleMedium: GoogleFonts.sora(
-        fontWeight: FontWeight.w600,
-        color: AppColors.ink,
-      ),
-      bodyLarge: GoogleFonts.inter(color: AppColors.muted, height: 1.55),
-      bodyMedium: GoogleFonts.inter(color: AppColors.muted, height: 1.5),
+      headlineSmall: display(base.headlineSmall, weight: FontWeight.w600),
+      titleLarge: display(base.titleLarge, weight: FontWeight.w600),
+      titleMedium: display(base.titleMedium, weight: FontWeight.w600),
+      bodyLarge: base.bodyLarge?.copyWith(color: t.muted, height: 1.55),
+      bodyMedium: base.bodyMedium?.copyWith(color: t.muted, height: 1.5),
     );
 
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.canvas,
+      scaffoldBackgroundColor: t.canvas,
       textTheme: textTheme,
+      extensions: [t],
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surface.withValues(alpha: 0.92),
-        foregroundColor: AppColors.ink,
+        backgroundColor: t.surface.withValues(alpha: 0.92),
+        foregroundColor: t.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: GoogleFonts.sora(
+        titleTextStyle: TextStyle(
+          fontFamily: AppFonts.display,
           fontWeight: FontWeight.w700,
           fontSize: 18,
-          color: AppColors.ink,
+          color: t.ink,
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.chip,
-        labelStyle: GoogleFonts.inter(
+        backgroundColor: t.chip,
+        labelStyle: TextStyle(
+          fontFamily: AppFonts.body,
           fontSize: 13,
-          color: AppColors.primaryDark,
+          color: t.chipText,
           fontWeight: FontWeight.w500,
         ),
         side: BorderSide.none,
@@ -68,25 +89,31 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          backgroundColor: t.primary,
+          foregroundColor: t.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: AppFonts.body,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primaryDark,
+          foregroundColor: t.primaryText,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-          side: const BorderSide(color: AppColors.primary),
+          side: BorderSide(color: t.primary),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: AppFonts.body,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );

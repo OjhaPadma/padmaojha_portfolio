@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_spacing.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/utils/url_helper.dart';
+import '../../data/models/hero_highlight.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
 import '../../widgets/common/app_button.dart';
@@ -18,6 +19,7 @@ class HeroSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = Responsive.isMobile(context);
     final textTheme = Theme.of(context).textTheme;
+    final tokens = context.tokens;
 
     final photo = Semantics(
       label: 'Portrait of ${PortfolioContent.name}',
@@ -35,6 +37,12 @@ class HeroSection extends StatelessWidget {
       ),
     );
 
+    // The positioning line is "Role | Secondary | Tertiary". The first part
+    // is the headline role; the rest sits beneath it as supporting text.
+    final titleParts = PortfolioContent.title.split(' | ');
+    final primaryRole = titleParts.first;
+    final supportingRoles = titleParts.skip(1).join('  ·  ');
+
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -44,11 +52,13 @@ class HeroSection extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          PortfolioContent.title,
-          style: textTheme.titleLarge?.copyWith(color: AppColors.primaryDark),
+          primaryRole,
+          style: textTheme.titleLarge?.copyWith(color: tokens.primaryText),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(PortfolioContent.location, style: textTheme.bodyMedium),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(supportingRoles, style: textTheme.bodyMedium),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(PortfolioContent.location, style: textTheme.bodySmall),
         const SizedBox(height: AppSpacing.md),
         Text(PortfolioContent.heroSummary, style: textTheme.bodyLarge),
         const SizedBox(height: AppSpacing.lg),
@@ -69,11 +79,13 @@ class HeroSection extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppSpacing.lg),
+        _ProofStrip(highlights: PortfolioContent.heroHighlights),
       ],
     );
 
     return ColoredBox(
-      color: AppColors.surface,
+      color: tokens.surface,
       child: SectionContainer(
         child: ScrollReveal(
           child: compact
@@ -93,6 +105,65 @@ class HeroSection extends StatelessWidget {
                   ],
                 ),
         ),
+      ),
+    );
+  }
+}
+
+/// A row of verified proof points. Wraps onto two rows on narrow screens.
+class _ProofStrip extends StatelessWidget {
+  const _ProofStrip({required this.highlights});
+
+  final List<HeroHighlight> highlights;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    Widget stat(HeroHighlight item) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            item.value,
+            style: textTheme.titleLarge?.copyWith(
+              color: tokens.primary,
+              fontSize: 20,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(item.label, style: textTheme.bodySmall),
+        ],
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: tokens.line)),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Four equal columns when there is room; a 2×2 grid when narrow.
+          if (constraints.maxWidth >= 520) {
+            return Row(
+              children: [
+                for (final item in highlights) Expanded(child: stat(item)),
+              ],
+            );
+          }
+          final columnWidth = (constraints.maxWidth - AppSpacing.md) / 2;
+          return Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.md,
+            children: [
+              for (final item in highlights)
+                SizedBox(width: columnWidth, child: stat(item)),
+            ],
+          );
+        },
       ),
     );
   }

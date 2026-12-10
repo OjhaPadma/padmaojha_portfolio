@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_spacing.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../core/utils/url_helper.dart';
 import '../../data/portfolio_content.dart';
 
@@ -12,8 +12,14 @@ class FooterSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final year = DateTime.now().year;
 
+    final t = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final mutedText = textTheme.bodyMedium?.copyWith(
+      color: t.footerText.withValues(alpha: 0.7),
+    );
+
     return ColoredBox(
-      color: AppColors.ink,
+      color: t.footerBackground,
       child: Align(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
@@ -30,12 +36,7 @@ class FooterSection extends StatelessWidget {
               spacing: AppSpacing.md,
               runSpacing: AppSpacing.sm,
               children: [
-                Text(
-                  '© $year ${PortfolioContent.name}',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
-                ),
+                Text('© $year ${PortfolioContent.name}', style: mutedText),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -43,13 +44,13 @@ class FooterSection extends StatelessWidget {
                       tooltip: 'LinkedIn',
                       onPressed: () =>
                           UrlHelper.open(PortfolioContent.linkedInUrl),
-                      icon: const Icon(Icons.work_outline, color: Colors.white),
+                      icon: Icon(Icons.work_outline, color: t.footerText),
                     ),
                     IconButton(
                       tooltip: 'GitHub',
                       onPressed: () =>
                           UrlHelper.open(PortfolioContent.githubUrl),
-                      icon: const Icon(Icons.code, color: Colors.white),
+                      icon: Icon(Icons.code, color: t.footerText),
                     ),
                     IconButton(
                       tooltip: 'Email',
@@ -57,23 +58,18 @@ class FooterSection extends StatelessWidget {
                         PortfolioContent.mailto,
                         newTab: false,
                       ),
-                      icon: const Icon(Icons.mail_outline, color: Colors.white),
+                      icon: Icon(Icons.mail_outline, color: t.footerText),
                     ),
                     TextButton(
                       onPressed: UrlHelper.openResume,
-                      child: const Text(
+                      child: Text(
                         'Resume',
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(color: t.footerText),
                       ),
                     ),
                   ],
                 ),
-                Text(
-                  'Built with Flutter',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
-                ),
+                Text('Built with Flutter', style: mutedText),
               ],
             ),
           ),

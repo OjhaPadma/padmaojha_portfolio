@@ -1,12 +1,14 @@
 import 'models/education.dart';
 import 'models/experience.dart';
+import 'models/hero_highlight.dart';
 import 'models/project.dart';
 import 'models/service.dart';
 import 'models/skill_group.dart';
 
 abstract final class PortfolioContent {
   static const name = 'Padma Ojha';
-  static const title = 'Senior Flutter Developer';
+  static const title =
+      'Senior Flutter Engineer | Mobile Application Developer | Mobile Product Engineer';
   static const location = 'Ahmedabad, Gujarat, India';
   static const email = 'padmaojha1110@gmail.com';
   static const linkedInUrl = 'https://linkedin.com/in/padma-ojha';
@@ -21,6 +23,15 @@ abstract final class PortfolioContent {
 
   static const heroSummary =
       'Mobile developer with 7 years of experience, including 5 years shipping multi-platform iOS and Android apps with Flutter and Dart. I take products from architecture through release — clean UI, reliable APIs, payments, crash-free quality, and weekly store pipelines.';
+
+  /// Proof points for the hero strip. Each value is drawn from the career
+  /// facts above; add or change them only with verified figures.
+  static const heroHighlights = [
+    HeroHighlight(value: '7 yrs', label: 'Mobile app development'),
+    HeroHighlight(value: '5 yrs', label: 'Specialising in Flutter'),
+    HeroHighlight(value: '2 platforms', label: 'iOS and Android apps shipped'),
+    HeroHighlight(value: 'Weekly', label: 'Store releases via CI/CD'),
+  ];
 
   static const skillGroups = [
     SkillGroup(

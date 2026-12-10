@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_spacing.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
 import '../../widgets/common/section_container.dart';
@@ -14,13 +14,13 @@ class EducationSection extends StatelessWidget {
     final education = PortfolioContent.education;
 
     return ColoredBox(
-      color: AppColors.surface,
+      color: context.tokens.surface,
       child: SectionContainer(
         title: 'Education',
         child: ScrollReveal(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: AppColors.canvas,
+              color: context.tokens.surfaceAlt,
               borderRadius: BorderRadius.circular(AppSpacing.radius),
             ),
             child: Padding(

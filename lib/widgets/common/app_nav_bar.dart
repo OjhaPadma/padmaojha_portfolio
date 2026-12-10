@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_spacing.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_tokens.dart';
+import '../../core/theme/theme_controller.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/portfolio_content.dart';
 
@@ -16,26 +17,32 @@ class AppNavBar extends StatelessWidget {
   const AppNavBar({
     super.key,
     required this.items,
+    required this.activeIndex,
     required this.onItemSelected,
     required this.menuOpen,
     required this.onMenuToggle,
   });
 
   final List<NavItem> items;
+
+  /// Index into [items] of the section currently in view, or -1 for none.
+  final int activeIndex;
   final ValueChanged<GlobalKey> onItemSelected;
   final bool menuOpen;
   final VoidCallback onMenuToggle;
 
   @override
   Widget build(BuildContext context) {
-    final compact = Responsive.isMobile(context);
+    // Links move into the menu below the desktop breakpoint, so the tablet
+    // range does not crowd the bar.
+    final useMenu = Responsive.of(context) != AppSizeClass.desktop;
 
     return Material(
-      color: AppColors.surface.withValues(alpha: 0.96),
+      color: context.tokens.surface.withValues(alpha: 0.96),
       elevation: 0,
       child: Container(
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.line)),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: context.tokens.line)),
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
@@ -43,7 +50,7 @@ class AppNavBar extends StatelessWidget {
         ),
         child: SafeArea(
           bottom: false,
-          child: compact ? _MobileBar(this) : _DesktopBar(this),
+          child: useMenu ? _MenuBar(this) : _DesktopBar(this),
         ),
       ),
     );
@@ -64,26 +71,116 @@ class _DesktopBar extends StatelessWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const Spacer(),
-        for (final item in parent.items)
+        for (var i = 0; i < parent.items.length; i++)
           Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.sm),
-            child: TextButton(
-              onPressed: () => parent.onItemSelected(item.keyRef),
-              child: Text(item.label),
+            padding: const EdgeInsets.only(left: AppSpacing.xs),
+            child: _NavLink(
+              label: parent.items[i].label,
+              active: i == parent.activeIndex,
+              onTap: () => parent.onItemSelected(parent.items[i].keyRef),
             ),
           ),
+        const SizedBox(width: AppSpacing.sm),
+        const _ThemeToggle(),
       ],
     );
   }
 }
 
-class _MobileBar extends StatelessWidget {
-  const _MobileBar(this.parent);
+/// A text link with an animated underline that shows the section in view.
+class _NavLink extends StatelessWidget {
+  const _NavLink({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Semantics(
+      button: true,
+      selected: active,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Stack(
+            alignment: Alignment.bottomCenter,
+            clipBehavior: Clip.none,
+            children: [
+              Text(
+                label,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: active ? tokens.primaryText : tokens.ink,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: -6,
+                child: AnimatedScale(
+                  scale: active ? 1 : 0,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  child: Container(
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: tokens.primary,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeToggle extends StatelessWidget {
+  const _ThemeToggle();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeModeNotifier,
+      builder: (context, mode, _) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return IconButton(
+          tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+          onPressed: () => toggleThemeMode(context),
+          icon: Icon(
+            isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Compact bar for tablet and mobile: name, theme toggle and a menu button.
+/// The menu lists every section and marks the one in view.
+class _MenuBar extends StatelessWidget {
+  const _MenuBar(this.parent);
 
   final AppNavBar parent;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
     return Column(
       children: [
         Row(
@@ -93,6 +190,7 @@ class _MobileBar extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const Spacer(),
+            const _ThemeToggle(),
             IconButton(
               tooltip: parent.menuOpen ? 'Close menu' : 'Open menu',
               onPressed: parent.onMenuToggle,
@@ -101,18 +199,36 @@ class _MobileBar extends StatelessWidget {
           ],
         ),
         if (parent.menuOpen)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final item in parent.items)
-                TextButton(
-                  onPressed: () => parent.onItemSelected(item.keyRef),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(item.label),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < parent.items.length; i++)
+                  Semantics(
+                    button: true,
+                    selected: i == parent.activeIndex,
+                    child: TextButton(
+                      onPressed: () =>
+                          parent.onItemSelected(parent.items[i].keyRef),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          parent.items[i].label,
+                          style: textTheme.bodyLarge?.copyWith(
+                            fontWeight: i == parent.activeIndex
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            color: i == parent.activeIndex
+                                ? tokens.primaryText
+                                : tokens.ink,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
       ],
     );

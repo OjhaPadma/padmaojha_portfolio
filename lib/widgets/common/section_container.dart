@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_spacing.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_tokens.dart';
 
 class SectionContainer extends StatelessWidget {
   const SectionContainer({
@@ -44,7 +44,7 @@ class SectionContainer extends StatelessWidget {
                     width: 48,
                     height: 3,
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
+                      color: context.tokens.primary,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),

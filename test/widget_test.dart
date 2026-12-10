@@ -1,45 +1,130 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:padmaojha_portfolio/core/theme/app_theme.dart';
 import 'package:padmaojha_portfolio/data/models/project.dart';
+import 'package:padmaojha_portfolio/data/portfolio_content.dart';
+import 'package:padmaojha_portfolio/sections/hero_section.dart';
 import 'package:padmaojha_portfolio/sections/projects_section.dart';
 import 'package:padmaojha_portfolio/widgets/common/app_nav_bar.dart';
 
-void main() {
-  testWidgets('nav bar shows section links', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(1200, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+/// Sets the logical viewport width, with a pixel ratio of 1 so widths in
+/// these tests match the breakpoints in AppBreakpoints.
+void _setLogicalWidth(
+  WidgetTester tester,
+  double width, {
+  double height = 900,
+}) {
+  tester.view.devicePixelRatio = 1.0;
+  tester.view.physicalSize = Size(width, height);
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
 
-    final about = GlobalKey();
-    final skills = GlobalKey();
-    final projects = GlobalKey();
-    final experience = GlobalKey();
-    final contact = GlobalKey();
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: AppNavBar(
-            items: [
-              NavItem(label: 'About', keyRef: about),
-              NavItem(label: 'Skills', keyRef: skills),
-              NavItem(label: 'Projects', keyRef: projects),
-              NavItem(label: 'Experience', keyRef: experience),
-              NavItem(label: 'Contact', keyRef: contact),
-            ],
-            menuOpen: false,
-            onMenuToggle: () {},
-            onItemSelected: (_) {},
-          ),
-        ),
+/// Builds an [AppNavBar] with five section links, each with its own key.
+Widget _navHarness({
+  required int activeIndex,
+  ValueChanged<GlobalKey>? onItemSelected,
+  bool menuOpen = false,
+}) {
+  final items = [
+    NavItem(label: 'Home', keyRef: GlobalKey()),
+    NavItem(label: 'Skills', keyRef: GlobalKey()),
+    NavItem(label: 'Projects', keyRef: GlobalKey()),
+    NavItem(label: 'Experience', keyRef: GlobalKey()),
+    NavItem(label: 'Contact', keyRef: GlobalKey()),
+  ];
+  return MaterialApp(
+    theme: AppTheme.light(),
+    darkTheme: AppTheme.dark(),
+    home: Scaffold(
+      body: AppNavBar(
+        items: items,
+        activeIndex: activeIndex,
+        menuOpen: menuOpen,
+        onMenuToggle: () {},
+        onItemSelected: onItemSelected ?? (_) {},
       ),
-    );
+    ),
+  );
+}
 
-    expect(find.text('About'), findsOneWidget);
+/// Every semantics node the nav marks as selected.
+Finder _selectedNavLink() {
+  return find.byWidgetPredicate(
+    (w) => w is Semantics && w.properties.selected == true,
+  );
+}
+
+void main() {
+  testWidgets('desktop nav shows all section links', (tester) async {
+    _setLogicalWidth(tester, 1200);
+
+    await tester.pumpWidget(_navHarness(activeIndex: 0));
+
+    expect(find.text('Home'), findsOneWidget);
     expect(find.text('Skills'), findsOneWidget);
     expect(find.text('Projects'), findsOneWidget);
     expect(find.text('Experience'), findsOneWidget);
     expect(find.text('Contact'), findsOneWidget);
     expect(find.text('Padma Ojha'), findsOneWidget);
+    expect(find.byTooltip('Open menu'), findsNothing);
+  });
+
+  testWidgets('nav marks only the section in view as selected', (tester) async {
+    _setLogicalWidth(tester, 1200);
+
+    await tester.pumpWidget(_navHarness(activeIndex: 2));
+    await tester.pumpAndSettle();
+
+    expect(_selectedNavLink(), findsOneWidget);
+    expect(
+      find.ancestor(of: find.text('Projects'), matching: _selectedNavLink()),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(of: find.text('Skills'), matching: _selectedNavLink()),
+      findsNothing,
+    );
+  });
+
+  testWidgets('tapping a nav link reports its key', (tester) async {
+    _setLogicalWidth(tester, 1200);
+
+    GlobalKey? tapped;
+    await tester.pumpWidget(
+      _navHarness(activeIndex: 0, onItemSelected: (key) => tapped = key),
+    );
+
+    await tester.tap(find.text('Contact'));
+    await tester.pump();
+
+    expect(tapped, isNotNull);
+  });
+
+  testWidgets('tablet width uses the menu instead of inline links', (
+    tester,
+  ) async {
+    _setLogicalWidth(tester, 800);
+
+    await tester.pumpWidget(_navHarness(activeIndex: 0));
+
+    expect(find.byTooltip('Open menu'), findsOneWidget);
+    expect(find.text('Skills'), findsNothing);
+  });
+
+  testWidgets('open menu lists sections and marks the active one', (
+    tester,
+  ) async {
+    _setLogicalWidth(tester, 390);
+
+    await tester.pumpWidget(_navHarness(activeIndex: 1, menuOpen: true));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Skills'), findsOneWidget);
+    expect(
+      find.ancestor(of: find.text('Skills'), matching: _selectedNavLink()),
+      findsOneWidget,
+    );
   });
 
   testWidgets('project card opens details dialog', (tester) async {
@@ -68,4 +153,27 @@ void main() {
     expect(find.text('Detailed description'), findsOneWidget);
     expect(find.text('Close'), findsOneWidget);
   });
+
+  for (final width in [1200.0, 800.0, 390.0]) {
+    testWidgets('hero lays out without overflow at $width px', (tester) async {
+      _setLogicalWidth(tester, width);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: SingleChildScrollView(child: HeroSection(onContact: () {})),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(PortfolioContent.name), findsOneWidget);
+      expect(find.text('Senior Flutter Engineer'), findsOneWidget);
+      for (final item in PortfolioContent.heroHighlights) {
+        expect(find.text(item.value), findsOneWidget);
+      }
+    });
+  }
 }

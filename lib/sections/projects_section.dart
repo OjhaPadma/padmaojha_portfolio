@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../data/models/project.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
@@ -13,7 +14,7 @@ class ProjectsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.surface,
+      color: context.tokens.surface,
       child: SectionContainer(
         title: 'Projects',
         subtitle: 'A short sample of shipped work across Flutter and Android.',
@@ -70,11 +71,11 @@ class _ProjectCardState extends State<ProjectCard> {
         duration: const Duration(milliseconds: 180),
         transform: Matrix4.translationValues(0, _hovered ? -4 : 0, 0),
         decoration: BoxDecoration(
-          color: AppColors.canvas,
+          color: context.tokens.canvas,
           borderRadius: BorderRadius.circular(AppSpacing.radius),
           boxShadow: [
             BoxShadow(
-              color: const Color(0x140F172A),
+              color: context.tokens.cardShadow,
               blurRadius: _hovered ? 22 : 12,
               offset: const Offset(0, 8),
             ),
@@ -195,6 +196,7 @@ class _ProjectBanner extends StatelessWidget {
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               colors: [AppColors.primaryDark, AppColors.accent],
+              // Fixed brand gradient; white text stays legible in both themes.
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),

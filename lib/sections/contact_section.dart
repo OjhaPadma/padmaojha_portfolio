@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_spacing.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../core/utils/url_helper.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
@@ -79,16 +79,16 @@ class _ContactTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radius),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.tokens.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radius),
-          border: Border.all(color: AppColors.line),
+          border: Border.all(color: context.tokens.line),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: AppColors.primary, size: 18),
+              Icon(icon, color: context.tokens.primary, size: 18),
               const SizedBox(width: AppSpacing.sm),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
