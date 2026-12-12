@@ -4,6 +4,7 @@ import 'package:padmaojha_portfolio/core/theme/app_theme.dart';
 import 'package:padmaojha_portfolio/data/models/project.dart';
 import 'package:padmaojha_portfolio/data/portfolio_content.dart';
 import 'package:padmaojha_portfolio/sections/hero_section.dart';
+import 'package:padmaojha_portfolio/sections/project_case_study.dart';
 import 'package:padmaojha_portfolio/sections/projects_section.dart';
 import 'package:padmaojha_portfolio/widgets/common/app_nav_bar.dart';
 
@@ -147,11 +148,156 @@ void main() {
     expect(find.text('Test App'), findsOneWidget);
     expect(find.text('A sample tagline'), findsOneWidget);
 
-    await tester.tap(find.text('View details'));
+    await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();
 
     expect(find.text('Detailed description'), findsOneWidget);
-    expect(find.text('Close'), findsOneWidget);
+    expect(find.byTooltip('Close'), findsOneWidget);
+  });
+
+  testWidgets('case study shows only sections that have content', (
+    tester,
+  ) async {
+    _setLogicalWidth(tester, 1200);
+    final coffee = PortfolioContent.projects.first;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => showProjectDetails(context, coffee),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('My role'), findsOneWidget);
+    expect(find.text('Key features'), findsOneWidget);
+    expect(find.text('Challenges'), findsOneWidget);
+    expect(find.text('Outcome'), findsOneWidget);
+    // CoffeeWeb has no problem statement or screenshots in the content.
+    expect(find.text('Problem'), findsNothing);
+    expect(find.text('Visuals'), findsNothing);
+    // Its screenshots are still to be confirmed, so the note appears.
+    expect(find.textContaining('To be confirmed: screenshots'), findsOneWidget);
+  });
+
+  testWidgets('overview-only project shows a flat technologies list', (
+    tester,
+  ) async {
+    _setLogicalWidth(tester, 1200);
+    const project = Project(
+      name: 'Plain App',
+      tagline: 'Tagline',
+      platformLabel: 'Android',
+      description: 'Overview only.',
+      tech: ['Android', 'Java'],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => showProjectDetails(context, project),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('My role'), findsNothing);
+    expect(find.text('Outcome'), findsNothing);
+    expect(project.hasCaseStudy, isFalse);
+  });
+
+  testWidgets('screenshots section appears only when images are given', (
+    tester,
+  ) async {
+    _setLogicalWidth(tester, 1200);
+    const project = Project(
+      name: 'Shots',
+      tagline: 'Tagline',
+      platformLabel: 'Flutter',
+      description: 'Overview.',
+      tech: ['Flutter'],
+      screenshots: ['assets/images/profile.jpg'],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => showProjectDetails(context, project),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Visuals'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Image && w.semanticLabel == 'Screenshot 1 of 1',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('planned project labels its features and notes what is open', (
+    tester,
+  ) async {
+    _setLogicalWidth(tester, 1200);
+    final planned = PortfolioContent.projects[1];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => showProjectDetails(context, planned),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Problem'), findsOneWidget);
+    expect(find.text('Audience'), findsOneWidget);
+    expect(find.text('Tech stack'), findsOneWidget);
+    expect(find.text('Planned MVP features'), findsOneWidget);
+    expect(find.text('Outcome'), findsOneWidget);
+    expect(find.textContaining('To be confirmed: my role'), findsOneWidget);
+    expect(planned.status, 'In planning');
   });
 
   for (final width in [1200.0, 800.0, 390.0]) {

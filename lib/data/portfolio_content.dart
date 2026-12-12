@@ -126,42 +126,97 @@ abstract final class PortfolioContent {
     Project(
       name: 'CoffeeWeb',
       tagline:
-          'Real-time coffee trading platform with live quotes and community chat',
+          'Flutter platform for the global coffee trade: live prices, news, chat and subscriptions.',
       platformLabel: 'Flutter · iOS & Android',
       description:
-          'Cross-platform app for the global coffee industry: live market prices, industry news, community networking, and subscription-based premium services.',
+          'iOS and Android app covering live market quotes, industry news, community chat, subscriptions, weather, reports and an in-app assistant chat. Built Aug 2023 – May 2026.',
       tech: [
         'Flutter',
-        'Dart',
         'GetX',
         'WebSockets',
         'Supabase',
         'Firebase',
-        'Stripe',
-        'Razorpay',
-        'PayPal',
+        'Shorebird',
       ],
-      highlights: [
-        'Built from scratch for iOS and Android with MVVM, repository pattern, and GetX.',
-        'Payments via Stripe, Razorpay, PayPal, and Apple In-App Purchase.',
-        'Cut cold-start time ~40%; crash-free sessions above 99%.',
+      features: [
+        'Live market terminal over WebSockets with clean reconnect',
+        'Community and personal chat on Supabase Realtime',
+        'Stripe, Razorpay, PayPal and in-app purchases',
+        'Custom server-driven layout system (STAC)',
+        'Push and local notifications, deep links',
+      ],
+      role: [
+        'Senior Software Engineer.',
+        'Built the app from scratch, set up the architecture and flavors.',
+        'Led code reviews and mentored 3 junior Flutter developers.',
+      ],
+      challenges: [
+        'Keeping the app fast with heavy data. I moved JSON parsing to isolates and removed unnecessary widget rebuilds.',
+      ],
+      outcomes: [
+        'Cold start cut by about 40%.',
+        'Weekly store releases and OTA patches through Shorebird.',
+      ],
+      toConfirm: ['screenshots'],
+    ),
+    Project(
+      name: 'Bhade Makaan',
+      tagline:
+          'Mobile CRM for small rental property brokers: properties, leads and follow-ups in one place.',
+      platformLabel: 'Flutter · Supabase',
+      status: 'In planning',
+      description:
+          'A mobile-first app from AdiVah Labs for independent rental brokers in Gujarat, starting in Ranip, Ahmedabad.',
+      tech: ['Flutter', 'Supabase'],
+      problem:
+          'Brokers track properties in notebooks and WhatsApp chats, forget follow-ups and lose leads. Generic CRMs are too complex and costly for them.',
+      audience:
+          'Independent rental brokers, ages 25–55, mostly on Android and WhatsApp, preferring Gujarati or Hindi.',
+      techStack:
+          'Flutter for the app, Supabase as the backend (Postgres, auth, storage).',
+      featuresTitle: 'Planned MVP features',
+      features: [
+        'Mobile number and OTP login; English, Gujarati, Hindi',
+        'Property and lead management with stages',
+        '“Today” screen with follow-up reminders',
+        'One-tap WhatsApp property cards',
+        'Basic rule-based matching and a simple dashboard',
+      ],
+      outcomes: ['In planning. No launch results to report yet.'],
+      toConfirm: ['my role'],
+    ),
+    Project(
+      name: 'Expenz',
+      tagline: 'AI-powered expense management app.',
+      platformLabel: 'Flutter',
+      description: 'An AI-powered expense management app.',
+      tech: ['Flutter'],
+      toConfirm: [
+        'the problem',
+        'the audience',
+        'my role',
+        'which AI and expense features are live',
+        'challenges',
+        'outcome',
+        'screenshots',
       ],
     ),
     Project(
-      name: 'Agora City Centre',
-      tagline: 'Property information and lifestyle amenities app',
-      platformLabel: 'Flutter · Firebase',
+      name: 'Doc Scanner with Text Recognition',
+      tagline: 'Mobile document-scanning app with text recognition.',
+      platformLabel: 'Flutter',
       description:
-          'Mobile app for property information, lifestyle amenities, events, retail, and customer engagement.',
-      tech: ['Flutter', 'Firebase'],
-    ),
-    Project(
-      name: 'Munim App',
-      tagline: 'Employee management for attendance, payroll, and reporting',
-      platformLabel: 'Android · Java',
-      description:
-          'Native Android employee management app covering attendance, payroll, leave requests, and reporting.',
-      tech: ['Android', 'Java'],
+          'A mobile document scanner that recognises text in scanned documents.',
+      tech: ['Flutter'],
+      toConfirm: [
+        'the problem',
+        'the audience',
+        'my role',
+        'confirmed features',
+        'challenges',
+        'outcome',
+        'screenshots',
+      ],
     ),
   ];
 

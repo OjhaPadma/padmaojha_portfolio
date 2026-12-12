@@ -8,6 +8,7 @@ import '../../data/models/project.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
 import '../../widgets/common/section_container.dart';
+import 'project_case_study.dart';
 
 class ProjectsSection extends StatelessWidget {
   const ProjectsSection({super.key});
@@ -18,7 +19,7 @@ class ProjectsSection extends StatelessWidget {
       color: context.tokens.surface,
       child: SectionContainer(
         title: 'Projects',
-        subtitle: 'A short sample of shipped work across Flutter and Android.',
+        subtitle: 'Open a project to read its case study.',
         child: LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.maxWidth >= 1024
@@ -107,6 +108,16 @@ class _ProjectCardState extends State<ProjectCard> {
                     project.tagline,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
+                  if (project.status != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      project.status!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.tokens.accent,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.xs,
@@ -118,8 +129,10 @@ class _ProjectCardState extends State<ProjectCard> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   TextButton(
-                    onPressed: () => _showDetails(context, project),
-                    child: const Text('View details'),
+                    onPressed: () => showProjectDetails(context, project),
+                    child: Text(
+                      project.hasCaseStudy ? 'Case study' : 'Details',
+                    ),
                   ),
                 ],
               ),
@@ -127,59 +140,6 @@ class _ProjectCardState extends State<ProjectCard> {
           ],
         ),
       ),
-    );
-  }
-
-  void _showDetails(BuildContext context, Project project) {
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(project.name),
-          content: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520, maxHeight: 480),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(project.platformLabel),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(project.description),
-                  if (project.highlights.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    for (final bullet in project.highlights)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('•  '),
-                            Expanded(child: Text(bullet)),
-                          ],
-                        ),
-                      ),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      for (final tech in project.tech) Chip(label: Text(tech)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
-            ),
-          ],
-        );
-      },
     );
   }
 }
