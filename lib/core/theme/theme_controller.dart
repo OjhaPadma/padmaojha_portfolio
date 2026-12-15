@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Holds the user's theme choice. Starts on [ThemeMode.system] so the site
 /// follows the OS setting until the visitor picks one explicitly.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Raw brand and palette values. Widgets should use `context.tokens`
 /// (see app_tokens.dart), which resolves these per theme.

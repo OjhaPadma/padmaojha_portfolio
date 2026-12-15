@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../sections/contact_section.dart';
 import '../sections/education_section.dart';
