@@ -318,9 +318,17 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text(PortfolioContent.name), findsOneWidget);
-      expect(find.text('Senior Flutter Engineer'), findsOneWidget);
+      // The role appears as the headline and again in the at-a-glance card.
+      expect(find.text('Senior Flutter Engineer'), findsNWidgets(2));
       for (final item in PortfolioContent.heroHighlights) {
         expect(find.text(item.value), findsOneWidget);
+      }
+
+      expect(find.text(PortfolioContent.availability), findsOneWidget);
+      expect(find.text('At a glance'), findsOneWidget);
+      for (final item in PortfolioContent.atAGlance) {
+        expect(find.text(item.label), findsOneWidget);
+        expect(find.text(item.value), findsWidgets);
       }
     });
   }

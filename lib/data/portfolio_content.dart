@@ -1,5 +1,6 @@
 import 'models/education.dart';
 import 'models/experience.dart';
+import 'models/glance_item.dart';
 import 'models/hero_highlight.dart';
 import 'models/project.dart';
 import 'models/service.dart';
@@ -23,6 +24,18 @@ abstract final class PortfolioContent {
 
   static const heroSummary =
       'Mobile developer with 7 years of experience, including 5 years shipping multi-platform iOS and Android apps with Flutter and Dart. I take products from architecture through release — clean UI, reliable APIs, payments, crash-free quality, and weekly store pipelines.';
+
+  /// Availability badge shown above the name in the hero.
+  static const availability = 'Open to work';
+
+  /// Quick facts for the hero's "at a glance" card. Values repeat facts stated
+  /// elsewhere on the page, so change them together.
+  static const atAGlance = [
+    GlanceItem(label: 'Role', value: 'Senior Flutter Engineer'),
+    GlanceItem(label: 'Experience', value: '7 years in mobile, 5 with Flutter'),
+    GlanceItem(label: 'Location', value: location),
+    GlanceItem(label: 'Platforms', value: 'iOS and Android'),
+  ];
 
   /// Proof points for the hero strip. Each value is drawn from the career
   /// facts above; add or change them only with verified figures.

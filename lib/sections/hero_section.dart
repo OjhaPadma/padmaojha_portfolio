@@ -4,6 +4,7 @@ import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/utils/url_helper.dart';
+import '../../data/models/glance_item.dart';
 import '../../data/models/hero_highlight.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/ambient_glow.dart';
@@ -54,6 +55,10 @@ class HeroSection extends StatelessWidget {
     // Each block reveals in turn. Spacing is part of the block, so the
     // cascade and the layout stay in step.
     final blocks = <({Widget child, double gapAfter})>[
+      (
+        child: const _AvailabilityChip(label: PortfolioContent.availability),
+        gapAfter: AppSpacing.sm,
+      ),
       (
         child: Text(
           PortfolioContent.name,
@@ -120,12 +125,19 @@ class HeroSection extends StatelessWidget {
       ],
     );
 
+    final glance = ScrollReveal(
+      delay: _stagger * 3,
+      child: const _GlanceCard(items: PortfolioContent.atAGlance),
+    );
+
     final content = compact
         ? Column(
             children: [
               SizedBox(width: 220, child: photo),
               const SizedBox(height: AppSpacing.lg),
               copy,
+              const SizedBox(height: AppSpacing.lg),
+              glance,
             ],
           )
         : Row(
@@ -133,7 +145,17 @@ class HeroSection extends StatelessWidget {
             children: [
               Expanded(flex: 5, child: copy),
               const SizedBox(width: AppSpacing.xl),
-              Expanded(flex: 3, child: photo),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    photo,
+                    const SizedBox(height: AppSpacing.md),
+                    glance,
+                  ],
+                ),
+              ),
             ],
           );
 
@@ -150,6 +172,96 @@ class HeroSection extends StatelessWidget {
         ),
         SectionContainer(child: content),
       ],
+    );
+  }
+}
+
+/// Small pill above the name that says the owner is available for work.
+class _AvailabilityChip extends StatelessWidget {
+  const _AvailabilityChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Semantics(
+      label: 'Availability: $label',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xxs + 2,
+            ),
+            decoration: BoxDecoration(
+              color: tokens.chip,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: tokens.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  label,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(color: tokens.chipText),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Labelled quick facts, shown beneath the portrait.
+class _GlanceCard extends StatelessWidget {
+  const _GlanceCard({required this.items});
+
+  final List<GlanceItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radius),
+        border: Border.all(color: tokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('At a glance', style: textTheme.titleSmall),
+          const SizedBox(height: AppSpacing.sm),
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.xs),
+            Text(
+              items[i].label,
+              style: textTheme.bodySmall?.copyWith(color: tokens.muted),
+            ),
+            Text(items[i].value, style: textTheme.bodyMedium),
+          ],
+        ],
+      ),
     );
   }
 }

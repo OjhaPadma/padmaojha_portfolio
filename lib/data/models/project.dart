@@ -36,6 +36,13 @@ class Project {
   /// Technology tags.
   final List<String> tech;
 
+  /// Whether [skill] appears in [tech], ignoring case and surrounding spaces.
+  /// The skills explorer uses this, so skills and project tags stay in step.
+  bool usesTech(String skill) {
+    final wanted = skill.trim().toLowerCase();
+    return tech.any((t) => t.trim().toLowerCase() == wanted);
+  }
+
   /// Development status, such as "In planning". Null for shipped work.
   final String? status;
 
