@@ -189,6 +189,10 @@ void main() {
     expect(find.text('Visuals'), findsNothing);
     // Its screenshots are still to be confirmed, so the note appears.
     expect(find.textContaining('To be confirmed: screenshots'), findsOneWidget);
+    // Store listings and the GitHub case study are linked from the overview.
+    expect(find.text('Google Play'), findsOneWidget);
+    expect(find.text('App Store'), findsOneWidget);
+    expect(find.text('Case study'), findsOneWidget);
   });
 
   testWidgets('overview-only project shows a flat technologies list', (

@@ -1,3 +1,11 @@
+/// A labelled external link for a project, such as a store listing.
+class ProjectLink {
+  const ProjectLink({required this.label, required this.url});
+
+  final String label;
+  final String url;
+}
+
 /// A project, laid out to match the case-study format: a card summary and an
 /// optional case study with fixed sections. Sections with no content are not
 /// shown. Anything still unconfirmed goes in [toConfirm], which renders as a
@@ -19,6 +27,7 @@ class Project {
     this.challenges = const [],
     this.outcomes = const [],
     this.screenshots = const [],
+    this.links = const [],
     this.toConfirm = const [],
   });
 
@@ -67,6 +76,10 @@ class Project {
 
   /// Asset paths for real screenshots, in display order.
   final List<String> screenshots;
+
+  /// Store listings, case studies or other public pages, shown as buttons
+  /// under the overview.
+  final List<ProjectLink> links;
 
   /// Details still to be confirmed, shown as a highlighted note.
   final List<String> toConfirm;
