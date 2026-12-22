@@ -47,9 +47,9 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     blurSigma: 16,
     shadowColor: AppColors.ink.withValues(alpha: 0.08),
     ambientBase: AppColors.canvas,
-    meshA: AppColors.tealBright.withValues(alpha: 0.42),
-    meshB: AppColors.meshAmber.withValues(alpha: 0.34),
-    meshC: AppColors.meshSky.withValues(alpha: 0.36),
+    meshA: AppColors.meshBlue.withValues(alpha: 0.42),
+    meshB: AppColors.meshCyan.withValues(alpha: 0.38),
+    meshC: AppColors.meshIndigo.withValues(alpha: 0.30),
   );
 
   static final dark = GlassTheme(

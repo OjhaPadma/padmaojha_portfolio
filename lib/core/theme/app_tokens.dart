@@ -98,7 +98,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     chipText: AppColors.tealSoft,
     primary: AppColors.tealBright,
     primaryText: AppColors.tealSoft,
-    accent: AppColors.accent,
+    accent: AppColors.warmAccent,
     cardShadow: Color(0x66000000),
     footerBackground: AppColors.inkRaised,
     footerText: AppColors.inkText,
