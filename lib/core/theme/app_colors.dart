@@ -21,9 +21,16 @@ abstract final class AppColors {
   static const inkSurface = Color(0xFF111A2B);
   static const inkRaised = Color(0xFF17223A);
   static const inkLine = Color(0xFF243247);
-  static const inkText = Color(0xFFF1F5F9);
+  static const inkText = Color(0xFFF8FAFC);
   static const inkMuted = Color(0xFF94A3B8);
   static const inkChip = Color(0xFF12302D);
+
+  // Glass: slate panel base and the colours of the ambient mesh
+  static const slate = Color(0xFF1E293B);
+  static const black = Color(0xFF000000);
+  static const meshAmber = Color(0xFFFBBF24);
+  static const meshSky = Color(0xFF38BDF8);
+  static const meshViolet = Color(0xFF8B5CF6);
 
   // Teal lifted for contrast on dark surfaces
   static const tealBright = Color(0xFF2DD4BF);

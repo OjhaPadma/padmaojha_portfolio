@@ -11,6 +11,7 @@ import '../../widgets/animations/ambient_glow.dart';
 import '../../widgets/animations/count_up_text.dart';
 import '../../widgets/animations/scroll_reveal.dart';
 import '../../widgets/common/app_button.dart';
+import '../../widgets/common/glass_surface.dart';
 import '../../widgets/common/section_container.dart';
 
 class HeroSection extends StatelessWidget {
@@ -162,13 +163,7 @@ class HeroSection extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(
-          child: ColoredBox(
-            color: tokens.surface,
-            child: AmbientGlow(
-              primary: tokens.primary,
-              secondary: tokens.accent,
-            ),
-          ),
+          child: AmbientGlow(primary: tokens.primary, secondary: tokens.accent),
         ),
         SectionContainer(child: content),
       ],
@@ -239,28 +234,25 @@ class _GlanceCard extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
 
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.radius),
-        border: Border.all(color: tokens.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('At a glance', style: textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.sm),
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: AppSpacing.xs),
-            Text(
-              items[i].label,
-              style: textTheme.bodySmall?.copyWith(color: tokens.muted),
-            ),
-            Text(items[i].value, style: textTheme.bodyMedium),
+      child: GlassSurface(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('At a glance', style: textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.sm),
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) const SizedBox(height: AppSpacing.xs),
+              Text(
+                items[i].label,
+                style: textTheme.bodySmall?.copyWith(color: tokens.muted),
+              ),
+              Text(items[i].value, style: textTheme.bodyMedium),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

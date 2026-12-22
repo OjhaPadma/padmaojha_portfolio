@@ -6,6 +6,7 @@ import '../../core/utils/motion.dart';
 import '../../data/models/project.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
+import '../../widgets/common/glass_surface.dart';
 import '../../widgets/common/section_container.dart';
 import 'project_case_study.dart';
 
@@ -133,48 +134,45 @@ class _ExplorerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final theme = Theme.of(context);
 
     // Material, not a decorated Container, so the ListTile rows paint their
     // tap feedback on this surface.
     return Semantics(
       liveRegion: true,
-      child: Material(
-        color: tokens.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          side: BorderSide(color: tokens.line),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Projects using $skill',
-                      style: theme.textTheme.titleMedium,
+      child: GlassSurface(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Projects using $skill',
+                        style: theme.textTheme.titleMedium,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Close',
-                    onPressed: onClose,
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              for (final project in projects)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(project.name),
-                  subtitle: Text(project.tagline),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => showProjectDetails(context, project),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: onClose,
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
                 ),
-            ],
+                for (final project in projects)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(project.name),
+                    subtitle: Text(project.tagline),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => showProjectDetails(context, project),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -210,34 +208,25 @@ class _ServiceCardState extends State<_ServiceCard> {
       child: AnimatedContainer(
         duration: motionDuration(context, 180),
         transform: Matrix4.translationValues(0, _hovered ? -4 : 0, 0),
-        decoration: BoxDecoration(
-          color: tokens.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          boxShadow: [
-            BoxShadow(
-              color: tokens.cardShadow,
-              blurRadius: _hovered ? 24 : 18,
-              offset: const Offset(0, 8),
+        child: GlassSurface(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(widget.icon, color: tokens.primary),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  widget.title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  widget.description,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(widget.icon, color: tokens.primary),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                widget.title,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                widget.description,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
           ),
         ),
       ),

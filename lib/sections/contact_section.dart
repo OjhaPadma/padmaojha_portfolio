@@ -6,6 +6,7 @@ import '../../core/utils/url_helper.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
 import '../../widgets/common/app_button.dart';
+import '../../widgets/common/glass_surface.dart';
 import '../../widgets/common/section_container.dart';
 
 class ContactSection extends StatelessWidget {
@@ -77,12 +78,9 @@ class _ContactTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.radius),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: context.tokens.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          border: Border.all(color: context.tokens.line),
-        ),
+      child: GlassSurface(
+        blur: false,
+        elevated: false,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(

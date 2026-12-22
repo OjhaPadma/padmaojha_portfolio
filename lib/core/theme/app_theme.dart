@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 import 'app_tokens.dart';
+import 'glass_theme.dart';
 
 /// Bundled font families (declared in pubspec.yaml under `flutter: fonts:`).
 abstract final class AppFonts {
@@ -10,11 +11,13 @@ abstract final class AppFonts {
 }
 
 abstract final class AppTheme {
-  static ThemeData light() => _build(Brightness.light, AppTokens.light);
+  static ThemeData light() =>
+      _build(Brightness.light, AppTokens.light, GlassTheme.light);
 
-  static ThemeData dark() => _build(Brightness.dark, AppTokens.dark);
+  static ThemeData dark() =>
+      _build(Brightness.dark, AppTokens.dark, GlassTheme.dark);
 
-  static ThemeData _build(Brightness brightness, AppTokens t) {
+  static ThemeData _build(Brightness brightness, AppTokens t, GlassTheme g) {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       primary: t.primary,
@@ -60,11 +63,11 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: t.canvas,
+      scaffoldBackgroundColor: g.ambientBase,
       textTheme: textTheme,
-      extensions: [t],
+      extensions: [t, g],
       appBarTheme: AppBarTheme(
-        backgroundColor: t.surface.withValues(alpha: 0.92),
+        backgroundColor: g.fill,
         foregroundColor: t.ink,
         elevation: 0,
         scrolledUnderElevation: 0,

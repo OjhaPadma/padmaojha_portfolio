@@ -7,6 +7,7 @@ import '../../core/utils/motion.dart';
 import '../../data/models/project.dart';
 import '../../data/portfolio_content.dart';
 import '../../widgets/animations/scroll_reveal.dart';
+import '../../widgets/common/glass_surface.dart';
 import '../../widgets/common/section_container.dart';
 import 'project_case_study.dart';
 
@@ -15,38 +16,35 @@ class ProjectsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: context.tokens.surface,
-      child: SectionContainer(
-        title: 'Projects',
-        subtitle: 'Open a project to read its case study.',
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 1024
-                ? 3
-                : constraints.maxWidth >= 600
-                ? 2
-                : 1;
-            final width =
-                (constraints.maxWidth - (AppSpacing.sm * (columns - 1))) /
-                columns;
-            // Each card reveals as it scrolls in, staggered within a row.
-            return Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (var i = 0; i < PortfolioContent.projects.length; i++)
-                  SizedBox(
-                    width: width,
-                    child: ScrollReveal(
-                      delay: Duration(milliseconds: 90 * (i % columns)),
-                      child: ProjectCard(project: PortfolioContent.projects[i]),
-                    ),
+    return SectionContainer(
+      title: 'Projects',
+      subtitle: 'Open a project to read its case study.',
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 1024
+              ? 3
+              : constraints.maxWidth >= 600
+              ? 2
+              : 1;
+          final width =
+              (constraints.maxWidth - (AppSpacing.sm * (columns - 1))) /
+              columns;
+          // Each card reveals as it scrolls in, staggered within a row.
+          return Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (var i = 0; i < PortfolioContent.projects.length; i++)
+                SizedBox(
+                  width: width,
+                  child: ScrollReveal(
+                    delay: Duration(milliseconds: 90 * (i % columns)),
+                    child: ProjectCard(project: PortfolioContent.projects[i]),
                   ),
-              ],
-            );
-          },
-        ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -74,70 +72,61 @@ class _ProjectCardState extends State<ProjectCard> {
       child: AnimatedContainer(
         duration: motionDuration(context, 180),
         transform: Matrix4.translationValues(0, _hovered ? -4 : 0, 0),
-        decoration: BoxDecoration(
-          color: context.tokens.canvas,
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          boxShadow: [
-            BoxShadow(
-              color: context.tokens.cardShadow,
-              blurRadius: _hovered ? 22 : 12,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _ProjectBanner(
-              name: project.name,
-              label: project.platformLabel,
-              zoomed: _hovered,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    project.name,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    project.tagline,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  if (project.status != null) ...[
+        child: GlassSurface(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ProjectBanner(
+                name: project.name,
+                label: project.platformLabel,
+                zoomed: _hovered,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      project.name,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      project.status!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.tokens.accent,
-                        fontWeight: FontWeight.w600,
+                      project.tagline,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    if (project.status != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        project.status!,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: context.tokens.accent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        for (final tech in project.tech.take(5))
+                          Chip(label: Text(tech)),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextButton(
+                      onPressed: () => showProjectDetails(context, project),
+                      child: Text(
+                        project.hasCaseStudy ? 'Case study' : 'Details',
                       ),
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      for (final tech in project.tech.take(5))
-                        Chip(label: Text(tech)),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextButton(
-                    onPressed: () => showProjectDetails(context, project),
-                    child: Text(
-                      project.hasCaseStudy ? 'Case study' : 'Details',
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

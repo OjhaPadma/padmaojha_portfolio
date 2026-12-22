@@ -37,7 +37,7 @@ This is a single-page Flutter Web site, not a multi-route app. There is no state
 
 **Responsive layout.** Breakpoints live in `lib/core/constants/app_breakpoints.dart`; `Responsive` (`lib/core/utils/responsive.dart`) maps width to `mobile`/`tablet`/`desktop`. Most layouts use `LayoutBuilder` against `constraints.maxWidth` directly (e.g. the project grid's 1/2/3 columns), so check both when changing breakpoints.
 
-**Theme.** `AppTheme.light()` in `lib/core/theme/app_theme.dart` is the only theme; colors come from `AppColors`, spacing from `AppSpacing`. Dark mode is intentionally not implemented.
+**Theme.** Glassmorphism, with light and dark modes. `AppTheme.light()` / `AppTheme.dark()` (`lib/core/theme/app_theme.dart`) register two `ThemeExtension`s: `AppTokens` (semantic colours, read with `context.tokens`) and `GlassTheme` (frosted fill, border, blur sigma, ambient mesh colours, read with `context.glass`). Raw palette values live in `AppColors`, spacing in `AppSpacing`. The mode lives in `themeModeNotifier` (`theme_controller.dart`) and is toggled from the nav bar. Frosted panels use `GlassSurface`; `GlassBackdrop` paints the fixed ambient mesh behind the page. Keep blurred surfaces on screen to six or fewer (`blur: false` for small repeated tiles). Full rules: `.claude/skills/portfolio-theme/SKILL.md`.
 
 **Animation.** Sections are wrapped in `ScrollReveal` (`lib/widgets/animations/scroll_reveal.dart`), a fade + slide built on `flutter_animate`. It runs on build, not on scroll-into-view.
 

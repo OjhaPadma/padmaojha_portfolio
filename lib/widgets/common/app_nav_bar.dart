@@ -1,7 +1,10 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/theme/glass_theme.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/utils/motion.dart';
 import '../../core/utils/responsive.dart';
@@ -38,20 +41,32 @@ class AppNavBar extends StatelessWidget {
     // range does not crowd the bar.
     final useMenu = Responsive.of(context) != AppSizeClass.desktop;
 
-    return Material(
-      color: context.tokens.surface.withValues(alpha: 0.96),
-      elevation: 0,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: context.tokens.line)),
+    final glass = context.glass;
+
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: glass.blurSigma,
+          sigmaY: glass.blurSigma,
         ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: useMenu ? _MenuBar(this) : _DesktopBar(this),
+        child: Material(
+          color: glass.fill,
+          elevation: 0,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: glass.borderColor, width: 1),
+              ),
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: useMenu ? _MenuBar(this) : _DesktopBar(this),
+            ),
+          ),
         ),
       ),
     );

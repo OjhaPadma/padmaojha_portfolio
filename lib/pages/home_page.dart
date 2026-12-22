@@ -8,6 +8,7 @@ import '../sections/hero_section.dart';
 import '../sections/projects_section.dart';
 import '../sections/skills_section.dart';
 import '../widgets/common/app_nav_bar.dart';
+import '../widgets/common/glass_backdrop.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -102,47 +103,55 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
+      body: Stack(
         children: [
-          AppNavBar(
-            items: _navItems,
-            activeIndex: _activeIndex,
-            menuOpen: _menuOpen,
-            onMenuToggle: () => setState(() => _menuOpen = !_menuOpen),
-            onItemSelected: _scrollTo,
-          ),
-          Expanded(
-            child: SelectionArea(
-              child: SingleChildScrollView(
-                key: _bodyKey,
-                controller: _scrollController,
-                child: Column(
-                  children: [
-                    KeyedSubtree(
-                      key: _homeKey,
-                      child: HeroSection(
-                        onContact: () => _scrollTo(_contactKey),
-                      ),
+          const Positioned.fill(child: GlassBackdrop()),
+          Column(
+            children: [
+              AppNavBar(
+                items: _navItems,
+                activeIndex: _activeIndex,
+                menuOpen: _menuOpen,
+                onMenuToggle: () => setState(() => _menuOpen = !_menuOpen),
+                onItemSelected: _scrollTo,
+              ),
+              Expanded(
+                child: SelectionArea(
+                  child: SingleChildScrollView(
+                    key: _bodyKey,
+                    controller: _scrollController,
+                    child: Column(
+                      children: [
+                        KeyedSubtree(
+                          key: _homeKey,
+                          child: HeroSection(
+                            onContact: () => _scrollTo(_contactKey),
+                          ),
+                        ),
+                        KeyedSubtree(
+                          key: _skillsKey,
+                          child: const SkillsSection(),
+                        ),
+                        KeyedSubtree(
+                          key: _projectsKey,
+                          child: const ProjectsSection(),
+                        ),
+                        KeyedSubtree(
+                          key: _experienceKey,
+                          child: const ExperienceSection(),
+                        ),
+                        const EducationSection(),
+                        KeyedSubtree(
+                          key: _contactKey,
+                          child: const ContactSection(),
+                        ),
+                        const FooterSection(),
+                      ],
                     ),
-                    KeyedSubtree(key: _skillsKey, child: const SkillsSection()),
-                    KeyedSubtree(
-                      key: _projectsKey,
-                      child: const ProjectsSection(),
-                    ),
-                    KeyedSubtree(
-                      key: _experienceKey,
-                      child: const ExperienceSection(),
-                    ),
-                    const EducationSection(),
-                    KeyedSubtree(
-                      key: _contactKey,
-                      child: const ContactSection(),
-                    ),
-                    const FooterSection(),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
       ),
