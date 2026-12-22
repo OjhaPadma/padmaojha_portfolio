@@ -167,8 +167,25 @@ abstract final class PortfolioContent {
         'Keeping the app fast with heavy data. I moved JSON parsing to isolates and removed unnecessary widget rebuilds.',
       ],
       outcomes: [
+        '100K+ downloads on Google Play.',
         'Cold start cut by about 40%.',
+        'Crash-free sessions above 99%.',
         'Weekly store releases and OTA patches through Shorebird.',
+      ],
+      links: [
+        ProjectLink(
+          label: 'Google Play',
+          url:
+              'https://play.google.com/store/apps/details?id=com.coffeeweb.app',
+        ),
+        ProjectLink(
+          label: 'App Store',
+          url: 'https://apps.apple.com/in/app/coffeeweb/id1618878403',
+        ),
+        ProjectLink(
+          label: 'Case study',
+          url: 'https://github.com/OjhaPadma/coffeeweb-case-study',
+        ),
       ],
       toConfirm: ['screenshots'],
     ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_spacing.dart';
 import '../core/theme/app_tokens.dart';
+import '../core/utils/url_helper.dart';
 import '../data/models/project.dart';
 
 /// Opens the project's case study in a dialog. Sections with no content are
@@ -104,6 +105,10 @@ class _Body extends StatelessWidget {
             if (project.tech.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
               _Tags(items: project.tech),
+            ],
+            if (project.links.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _Links(links: project.links),
             ],
           ],
         ),
@@ -309,6 +314,29 @@ class _Screenshots extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Buttons for a project's public pages. Each opens in a new tab.
+class _Links extends StatelessWidget {
+  const _Links({required this.links});
+
+  final List<ProjectLink> links;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      children: [
+        for (final link in links)
+          OutlinedButton.icon(
+            onPressed: () => UrlHelper.open(link.url),
+            icon: const Icon(Icons.open_in_new, size: 16),
+            label: Text(link.label),
+          ),
+      ],
     );
   }
 }
